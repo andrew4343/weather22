@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal Weather + Icon + Clock</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: rgba(0,0,0,0); /* transparent */
+    font-family: Arial, sans-serif;
+  }
+
+  .overlay {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    width: 320px; /* slim width */
+    padding: 5px 10px;
+    background: rgba(0,0,0,0);
+  }
+
+  .weather-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .temp {
+    font-size: 36px;
+    font-weight: bold;
+    color: #00ffff;
+  }
+
+  .icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .clock-frame {
+    border: 0;
+    width: 110px;
+    height: 35px;
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay">
+  <div class="weather-item">
+    <img id="icon" class="icon" src="" alt="Weather">
+    <div id="temp" class="temp">--°</div>
+  </div>
+
+  <!-- Live clock via iframe -->
+  <iframe class="clock-frame"
+    src="https://free.timeanddate.com/clock/i9s1xyk0/n179/szw110/szh35/hocfff/hbw0/hfc000/cf100/hnce1/fas16/fac000/fdi70/mqc000/mqs3/mql12/mqw4/mqd70/mmc000/mml6/mmw1/mmd70"
+    allowtransparency="true">
+  </iframe>
+</div>
+
+<script>
+async function fetchWeather() {
+  try {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=28.927&longitude=-81.972&current_weather=true&timezone=auto";
+    const res = await fetch(url);
+    const data = await res.json();
+    const w = data.current_weather;
+    const tempF = Math.round((w.temperature * 9/5) + 32);
+    const code = w.weathercode;
+
+    document.getElementById("temp").textContent = tempF + "°";
+
+    // Weather icon based on code
+    const icons = {
+      0: "https://img.icons8.com/emoji/48/000000/sun-emoji.png",       // Clear
+      1: "https://img.icons8.com/emoji/48/000000/partly-sunny.png",    // Mostly Clear
+      2: "https://img.icons8.com/emoji/48/000000/cloud-emoji.png",     // Partly Cloudy
+      3: "https://img.icons8.com/emoji/48/000000/cloud.png",           // Cloudy
+      45: "https://img.icons8.com/emoji/48/000000/fog.png",            // Fog
+      48: "https://img.icons8.com/emoji/48/000000/fog.png",
+      51: "https://img.icons8.com/emoji/48/000000/light-rain.png",     // Light Drizzle
+      61: "https://img.icons8.com/emoji/48/000000/rain.png",           // Rain
+      63: "https://img.icons8.com/emoji/48/000000/rain.png",
+      65: "https://img.icons8.com/emoji/48/000000/thunderstorm.png",   // Heavy Rain
+      80: "https://img.icons8.com/emoji/48/000000/shower.png",
+      95: "https://img.icons8.com/emoji/48/000000/thunderstorm.png"
+    };
+
+    document.getElementById("icon").src = icons[code] || "https://img.icons8.com/emoji/48/000000/cloud.png";
+
+  } catch (err) {
+    document.getElementById("temp").textContent = "--°";
+    document.getElementById("icon").src = "https://img.icons8.com/emoji/48/000000/cloud.png";
+  }
+}
+
+// Load on start + refresh every 5 minutes
+fetchWeather();
+setInterval(fetchWeather, 300000);
+</script>
+
+</body>
+</html>
